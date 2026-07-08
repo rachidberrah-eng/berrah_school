@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مركز براح للتعليم - الفيزياء</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #667eea; --primary-dark: #5a67d8;
+            --secondary: #e94560; --secondary-dark: #d63d56;
+            --success: #00d4aa; --success-dark: #00b894;
+            --gold: #ffc107; --dark: #1a1a2e; --darker: #16213e;
+            --glass: rgba(255, 255, 255, 0.97);
+            --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            --shadow-lg: 0 35px 60px -15px rgba(0, 0, 0, 0.3);
+        }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh; overflow-x: hidden; position: relative;
+        }
+        .bg-animation {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            overflow: hidden; z-index: 0; pointer-events: none;
+        }
+        .bg-animation span {
+            position: absolute; display: block; width: 20px; height: 20px;
+            background: rgba(255, 255, 255, 0.03); animation: float 25s linear infinite;
+            bottom: -150px; border-radius: 50%;
+        }
+        .bg-animation span:nth-child(1) { left: 25%; width: 80px; height: 80px; }
+        .bg-animation span:nth-child(2) { left: 10%; width: 20px; height: 20px; animation-delay: 2s; animation-duration: 12s; }
+        .bg-animation span:nth-child(3) { left: 70%; width: 20px; height: 20px; animation-delay: 4s; }
+        .bg-animation span:nth-child(4) { left: 40%; width: 60px; height: 60px; animation-duration: 18s; }
+        .bg-animation span:nth-child(5) { left: 65%; width: 20px; height: 20px; }
+        .bg-animation span:nth-child(6) { left: 75%; width: 110px; height: 110px; animation-delay: 3s; }
+        .bg-animation span:nth-child(7) { left: 35%; width: 150px; height: 150px; animation-delay: 7s; }
+        .bg-animation span:nth-child(8) { left: 50%; width: 25px; height: 25px; animation-delay: 15s; animation-duration: 45s; }
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-1000px) rotate(720deg); opacity: 0; }
+        }
+        .glow-orb {
+            position: fixed; border-radius: 50%; filter: blur(100px);
+            z-index: 0; pointer-events: none; animation: pulse-glow 8s ease-in-out infinite;
+        }
+        .glow-orb:nth-child(1) { width: 500px; height: 500px; background: rgba(102, 126, 234, 0.25); top: -150px; left: -150px; }
+        .glow-orb:nth-child(2) { width: 400px; height: 400px; background: rgba(233, 69, 96, 0.2); bottom: -100px; right: -100px; animation-delay: 4s; }
+        @keyframes pulse-glow { 0%, 100% { opacity: 0.5; transform: scale(1); } 50% { opacity: 0.7; transform: scale(1.1); } }
+        .container { max-width: 900px; margin: 0 auto; padding: 50px 20px; position: relative; z-index: 1; }
+        .header { text-align: center; margin-bottom: 50px; animation: fadeInDown 1s ease; }
+        .header-badge {
+            display: inline-block; background: rgba(255,255,255,0.15); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1); padding: 10px 25px; border-radius: 50px;
+            color: var(--gold); font-size: 0.95rem; font-weight: 600; margin-bottom: 25px;
+        }
+        .header h1 { font-size: 3.5rem; font-weight: 900; color: white; margin-bottom: 15px; text-shadow: 0 4px 30px rgba(0,0,0,0.3); }
+        .header h1 span { background: linear-gradient(135deg, var(--secondary), #ff6b6b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .header p { font-size: 1.2rem; color: rgba(255,255,255,0.7); max-width: 600px; margin: 0 auto; }
+        .teacher-profile {
+            display: flex; align-items: center; gap: 30px; background: var(--glass);
+            backdrop-filter: blur(20px); border-radius: 25px; padding: 30px; margin-bottom: 50px;
+            box-shadow: var(--shadow-lg); animation: fadeInUp 1s ease 0.2s both;
+        }
+        .teacher-photo { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 4px solid var(--primary); box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3); }
+        .teacher-info { flex: 1; }
+        .teacher-info h2 { font-size: 1.6rem; font-weight: 800; color: var(--dark); margin-bottom: 5px; }
+        .teacher-info .role { color: var(--secondary); font-weight: 700; font-size: 1rem; margin-bottom: 10px; }
+        .teacher-info .bio { color: #555; font-size: 0.95rem; line-height: 1.6; margin-bottom: 15px; }
+        .teacher-contacts { display: flex; gap: 10px; flex-wrap: wrap; }
+        .teacher-contacts span { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 8px 15px; border-radius: 50px; font-size: 0.85rem; font-weight: 600; }
+        .teacher-social { display: flex; gap: 10px; margin-top: 15px; }
+        .teacher-social a { display: flex; align-items: center; gap: 6px; padding: 10px 18px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 0.85rem; transition: all 0.3s ease; }
+        .teacher-social a.telegram { background: linear-gradient(135deg, #0088cc, #229ED9); color: white; }
+        .teacher-social a.youtube { background: linear-gradient(135deg, #FF0000, #cc0000); color: white; }
+        .teacher-social a:hover { transform: translateY(-3px); }
+        .main-menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 25px; margin-bottom: 40px; animation: fadeInUp 1s ease 0.4s both; }
+        .menu-card {
+            background: var(--glass); backdrop-filter: blur(20px); border-radius: 25px;
+            padding: 35px 25px; text-align: center; cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: var(--shadow); border: 2px solid transparent; position: relative; overflow: hidden;
+        }
+        .menu-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px;
+            background: linear-gradient(to left, var(--primary), var(--secondary)); transform: scaleX(0); transition: transform 0.4s ease;
+        }
+        .menu-card:hover::before { transform: scaleX(1); }
+        .menu-card:hover { transform: translateY(-10px); box-shadow: 0 30px 60px rgba(0,0,0,0.3); }
+        .menu-card .icon { width: 80px; height: 80px; margin: 0 auto 20px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; }
+        .menu-card.new-student .icon { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4); }
+        .menu-card.exist-student .icon { background: linear-gradient(135deg, var(--success), var(--success-dark)); box-shadow: 0 10px 30px rgba(0, 212, 170, 0.4); }
+        .menu-card.teacher .icon { background: linear-gradient(135deg, var(--secondary), #ff6b6b); box-shadow: 0 10px 30px rgba(233, 69, 96, 0.4); }
+        .menu-card.affiliate .icon { background: linear-gradient(135deg, var(--gold), #e6ac00); box-shadow: 0 10px 30px rgba(255, 193, 7, 0.4); }
+        .menu-card h3 { font-size: 1.3rem; font-weight: 800; color: var(--dark); margin-bottom: 8px; }
+        .menu-card p { color: #666; font-size: 0.9rem; line-height: 1.5; }
+        .footer { text-align: center; color: rgba(255,255,255,0.5); font-size: 0.95rem; animation: fadeInUp 1s ease 0.6s both; }
+        .login-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); z-index: 200;
+            justify-content: center; align-items: center; animation: fadeIn 0.3s ease; padding: 20px;
+        }
+        .login-overlay.show { display: flex; }
+        .login-box {
+            background: white; padding: 40px; border-radius: 25px; width: 100%; max-width: 450px;
+            box-shadow: var(--shadow-lg); animation: scaleIn 0.4s ease; position: relative; max-height: 90vh; overflow-y: auto;
+        }
+        .login-box .close-btn {
+            position: absolute; top: 15px; left: 15px; background: none; border: none;
+            font-size: 2rem; cursor: pointer; color: #999; transition: color 0.3s; width: 40px; height: 40px;
+        }
+        .login-box .close-btn:hover { color: var(--secondary); }
+        .login-box h2 { text-align: center; color: var(--dark); margin-bottom: 30px; font-size: 1.6rem; padding-top: 20px; }
+        .login-box .form-group { margin-bottom: 20px; }
+        .login-box label { display: block; margin-bottom: 8px; color: var(--dark); font-weight: 700; }
+        .login-box input { width: 100%; padding: 16px 18px; border: 2px solid rgba(0,0,0,0.1); border-radius: 12px; font-size: 1rem; font-family: 'Tajawal', sans-serif; transition: all 0.3s ease; }
+        .login-box input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1); }
+        .login-box .login-submit {
+            width: 100%; padding: 16px; background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white; border: none; border-radius: 12px; font-size: 1.1rem; font-weight: 700;
+            font-family: 'Tajawal', sans-serif; cursor: pointer; transition: all 0.3s ease; margin-top: 10px;
+        }
+        .login-box .login-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4); }
+        .login-box .hint { text-align: center; color: #999; font-size: 0.85rem; margin-top: 15px; line-height: 1.6; }
+        .page-container { display: none; }
+        .page-container.show { display: block; }
+        .page-header { background: var(--glass); backdrop-filter: blur(20px); border-radius: 25px; padding: 30px; margin-bottom: 30px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 20px; }
+        .page-header .back-btn { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; border: none; font-size: 1.5rem; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; }
+        .page-header .back-btn:hover { transform: scale(1.1); }
+        .page-header h2 { color: var(--dark); font-size: 1.5rem; font-weight: 800; }
+        .form-card { background: var(--glass); backdrop-filter: blur(20px); border-radius: 25px; padding: 35px; box-shadow: var(--shadow); animation: fadeInUp 0.6s ease; }
+        .section-title { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 3px solid; border-image: linear-gradient(to left, var(--primary), var(--secondary)) 1; }
+        .section-title .icon { width: 45px; height: 45px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+        .section-title h3 { font-size: 1.2rem; font-weight: 800; color: var(--dark); }
+        .form-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group.full-width { grid-column: 1 / -1; }
+        .form-group label { display: block; margin-bottom: 8px; color: var(--dark); font-weight: 700; }
+        .form-group label .required { color: var(--secondary); }
+        .form-group input, .form-group select {
+            width: 100%; padding: 16px 18px; border: 2px solid rgba(0,0,0,0.08); border-radius: 12px;
+            font-size: 1rem; font-family: 'Tajawal', sans-serif; transition: all 0.3s ease; background: rgba(0,0,0,0.02);
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none; border-color: var(--primary); background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+        .form-group select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: left 18px center; background-size: 18px; padding-left: 45px; }
+        .radio-group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        .radio-option { position: relative; }
+        .radio-option input[type="radio"] { display: none; }
+        .radio-option label { display: block; padding: 15px 10px; background: rgba(0,0,0,0.02); border: 2px solid rgba(0,0,0,0.08); border-radius: 12px; text-align: center; cursor: pointer; transition: all 0.3s ease; font-weight: 600; margin-bottom: 0; font-size: 0.9rem; }
+        .radio-option input[type="radio"]:checked + label { border-color: var(--primary); background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3); transform: translateY(-2px); }
+        .radio-option label:hover { border-color: var(--primary); }
+        .submit-btn {
+            width: 100%; padding: 18px; background: linear-gradient(135deg, var(--secondary), #ff6b6b);
+            color: white; border: none; border-radius: 12px; font-size: 1.15rem; font-weight: 800;
+            font-family: 'Tajawal', sans-serif; cursor: pointer; transition: all 0.4s ease;
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.4); display: flex; align-items: center;
+            justify-content: center; gap: 10px; margin-top: 25px;
+        }
+        .submit-btn:hover { transform: translateY(-4px); box-shadow: 0 15px 40px rgba(233, 69, 96, 0.5); }
+        .submit-btn .spinner { display: none; width: 22px; height: 22px; border: 3px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; }
+        .submit-btn.loading .spinner { display: inline-block; }
+        .submit-btn.loading .btn-text { display: none; }
+        .barcode-preview { display: none; background: linear-gradient(135deg, #f8f9fa, #e9ecef); border-radius: 20px; padding: 35px; text-align: center; margin-top: 25px; border: 3px dashed var(--primary); }
+        .barcode-preview.show { display: block; animation: fadeIn 0.5s ease; }
+        .barcode-preview h3 { color: var(--dark); font-size: 1.3rem; margin-bottom: 15px; }
+        .barcode-preview .student-id-display { color: var(--secondary); font-weight: 900; font-size: 1.8rem; margin-bottom: 15px; font-family: 'Courier New', monospace; letter-spacing: 3px; }
+        .barcode-preview svg { max-width: 100%; height: auto; }
+        .coupon-section { display: none; margin-top: 25px; padding: 25px; background: linear-gradient(135deg, #fff9e6, #fff3cd); border-radius: 18px; border: 3px dashed var(--gold); text-align: center; }
+        .coupon-section.show { display: block; animation: fadeIn 0.5s ease; }
+        .coupon-section .coupon-icon { font-size: 3rem; margin-bottom: 10px; }
+        .coupon-section h4 { color: #856404; font-size: 1.1rem; margin-bottom: 12px; }
+        .coupon-code-display { background: linear-gradient(135deg, var(--dark), var(--darker)); color: var(--success); font-family: monospace; font-size: 1.6rem; font-weight: 900; padding: 18px 30px; border-radius: 12px; display: inline-block; letter-spacing: 3px; margin-bottom: 15px; }
+        .balance-display { font-size: 1.1rem; padding: 12px 20px; background: white; border-radius: 50px; display: inline-block; }
+        .balance-display span { font-weight: 900; color: var(--success); }
+        .barcode-actions { display: flex; gap: 12px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+        .barcode-actions button { padding: 12px 25px; border: none; border-radius: 10px; font-family: 'Tajawal', sans-serif; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 8px; }
+        .barcode-actions button.print { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; }
+        .barcode-actions button.download { background: linear-gradient(135deg, var(--secondary), #ff6b6b); color: white; }
+        .barcode-actions button:hover { transform: translateY(-2px); }
+        .hidden-field { display: none; }
+        .hidden-field.show { display: block; animation: fadeIn 0.4s ease; }
+        .toast { position: fixed; top: 30px; left: 50%; transform: translateX(-50%) translateY(-150%); background: linear-gradient(135deg, var(--success), var(--success-dark)); color: white; padding: 16px 35px; border-radius: 50px; font-weight: 700; font-size: 1.05rem; box-shadow: 0 10px 40px rgba(0, 212, 170, 0.4); z-index: 1000; transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55); display: flex; align-items: center; gap: 10px; }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast.error { background: linear-gradient(135deg, var(--secondary), #ff6b6b); box-shadow: 0 10px 40px rgba(233, 69, 96, 0.4); }
+        .toast.warning { background: linear-gradient(135deg, var(--gold), #e6ac00); color: var(--dark); box-shadow: 0 10px 40px rgba(255, 193, 7, 0.4); }
+        .teacher-panel { display: none; background: var(--glass); backdrop-filter: blur(20px); border-radius: 25px; padding: 35px; box-shadow: var(--shadow); margin-bottom: 30px; }
+        .teacher-panel.show { display: block; animation: fadeInUp 0.6s ease; }
+        .teacher-panel h2 { color: var(--dark); font-size: 1.5rem; margin-bottom: 25px; display: flex; align-items: center; gap: 12px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 25px; }
+        .stat-card { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 25px; border-radius: 18px; text-align: center; box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3); }
+        .stat-card:nth-child(2) { background: linear-gradient(135deg, var(--secondary), #ff6b6b); }
+        .stat-card:nth-child(3) { background: linear-gradient(135deg, var(--success), var(--success-dark)); }
+        .stat-card:nth-child(4) { background: linear-gradient(135deg, var(--gold), #e6ac00); }
+        .stat-card .stat-number { font-size: 2rem; font-weight: 900; }
+        .stat-card .stat-label { font-size: 0.85rem; opacity: 0.9; }
+        .download-btn { width: 100%; padding: 18px; background: linear-gradient(135deg, var(--success), var(--success-dark)); color: white; border: none; border-radius: 12px; font-size: 1.1rem; font-weight: 700; font-family: 'Tajawal', sans-serif; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 10px 25px rgba(0, 212, 170, 0.3); display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 15px; }
+        .download-btn:hover { transform: translateY(-2px); }
+        .logout-btn { background: none; border: 2px solid var(--secondary); color: var(--secondary); padding: 12px 25px; border-radius: 10px; font-family: 'Tajawal', sans-serif; font-weight: 700; cursor: pointer; transition: all 0.3s; width: 100%; margin-top: 15px; }
+        .logout-btn:hover { background: var(--secondary); color: white; }
+        .students-table-container { margin-top: 25px; overflow-x: auto; }
+        .students-table { width: 100%; border-collapse: collapse; background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        .students-table th { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 15px 12px; font-weight: 700; font-size: 0.85rem; text-align: center; }
+        .students-table td { padding: 12px; border-bottom: 1px solid #eee; text-align: center; font-size: 0.85rem; }
+        .students-table tr:hover { background: #f8f9fa; }
+        .students-table .status-pending { background: #fff3cd !important; color: #856404; font-weight: 700; }
+        .students-table .status-confirmed { background: #d4edda !important; color: #155724; font-weight: 700; }
+        .students-table .confirm-btn { background: linear-gradient(135deg, var(--success), var(--success-dark)); color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-family: 'Tajawal', sans-serif; font-weight: 700; font-size: 0.8rem; transition: all 0.3s; }
+        .students-table .confirm-btn:hover { transform: scale(1.05); }
+        .students-table .delete-btn { background: linear-gradient(135deg, var(--secondary), #ff6b6b); color: white; border: none; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-family: 'Tajawal', sans-serif; font-weight: 700; font-size: 0.8rem; transition: all 0.3s; }
+        .settings-section { margin-top: 30px; padding-top: 25px; border-top: 2px solid #eee; }
+        .settings-section h3 { color: var(--dark); font-size: 1.1rem; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .settings-form { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .settings-form label { display: block; margin-bottom: 6px; color: var(--dark); font-weight: 700; font-size: 0.85rem; }
+        .settings-form input { width: 100%; padding: 12px; border: 2px solid rgba(0,0,0,0.1); border-radius: 10px; font-size: 0.9rem; font-family: 'Tajawal', sans-serif; transition: all 0.3s ease; }
+        .settings-form input:focus { outline: none; border-color: var(--primary); }
+        .settings-form .save-settings-btn { grid-column: 1 / -1; padding: 12px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 700; font-family: 'Tajawal', sans-serif; cursor: pointer; transition: all 0.3s; }
+        .student-dashboard, .student-pending-dashboard, .affiliate-panel { display: none; background: var(--glass); backdrop-filter: blur(20px); border-radius: 25px; padding: 35px; box-shadow: var(--shadow); margin-bottom: 30px; }
+        .student-dashboard.show, .student-pending-dashboard.show, .affiliate-panel.show { display: block; animation: fadeInUp 0.6s ease; }
+        .student-dashboard h2, .student-pending-dashboard h2, .affiliate-panel h2 { color: var(--dark); font-size: 1.4rem; margin-bottom: 25px; display: flex; align-items: center; gap: 12px; }
+        .student-profile-card { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-radius: 20px; padding: 30px; text-align: center; color: white; margin-bottom: 25px; }
+        .student-avatar { font-size: 4rem; margin-bottom: 10px; }
+        .student-name { font-size: 1.5rem; font-weight: 900; }
+        .student-id { font-family: 'Courier New', monospace; font-size: 1.1rem; opacity: 0.9; letter-spacing: 2px; margin-top: 5px; }
+        .balance-card { background: linear-gradient(135deg, #fff9e6, #fff3cd); border: 3px dashed var(--gold); border-radius: 20px; padding: 30px; text-align: center; margin-bottom: 25px; }
+        .balance-icon { font-size: 3rem; margin-bottom: 10px; }
+        .balance-label { color: #856404; font-size: 1rem; font-weight: 700; }
+        .balance-value { color: var(--secondary); font-size: 2.5rem; font-weight: 900; font-family: 'Courier New', monospace; }
+        .coupon-info-card { background: white; border-radius: 18px; padding: 30px; box-shadow: 0 8px 30px rgba(0,0,0,0.08); margin-bottom: 25px; text-align: center; }
+        .coupon-info-title { color: var(--dark); font-size: 1.1rem; font-weight: 800; margin-bottom: 15px; }
+        .coupon-code-box { background: linear-gradient(135deg, var(--dark), var(--darker)); color: var(--success); font-family: monospace; font-size: 1.5rem; font-weight: 900; padding: 20px 35px; border-radius: 12px; display: inline-block; letter-spacing: 4px; margin-bottom: 12px; }
+        .copy-coupon-btn { background: linear-gradient(135deg, var(--secondary), #ff6b6b); color: white; border: none; padding: 12px 30px; border-radius: 10px; font-family: 'Tajawal', sans-serif; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; }
+        .copy-coupon-btn:hover { transform: translateY(-2px); }
+        .copy-coupon-btn.copied { background: linear-gradient(135deg, var(--success), var(--success-dark)); }
+        .referrals-section { margin-top: 30px; }
+        .referrals-section h3 { color: var(--dark); font-size: 1.1rem; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 3px solid; border-image: linear-gradient(to left, var(--primary), var(--secondary)) 1; }
+        .referral-item { background: white; border-radius: 12px; padding: 18px; margin-bottom: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; border-right: 5px solid var(--success); }
+        .referral-name { font-weight: 800; color: var(--dark); }
+        .referral-date { color: #999; font-size: 0.8rem; }
+        .referral-bonus { color: var(--success); font-weight: 900; }
+        .affiliate-card { background: linear-gradient(135deg, var(--gold), #e6ac00); border-radius: 20px; padding: 30px; text-align: center; color: var(--dark); margin-bottom: 25px; }
+        .affiliate-card .affiliate-icon { font-size: 4rem; margin-bottom: 10px; }
+        .affiliate-card h3 { font-size: 1.3rem; font-weight: 800; margin-bottom: 5px; }
+        .affiliate-code-box { background: linear-gradient(135deg, var(--dark), var(--darker)); color: var(--gold); font-family: monospace; font-size: 1.8rem; font-weight: 900; padding: 25px 40px; border-radius: 15px; display: inline-block; letter-spacing: 4px; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .affiliate-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 25px; }
+        .affiliate-stat { background: white; border-radius: 15px; padding: 20px; text-align: center; }
+        .affiliate-stat .stat-value { font-size: 2rem; font-weight: 900; color: var(--success); }
+        .affiliate-stat .stat-label { font-size: 0.85rem; color: #666; }
+        .pending-badge { display: inline-block; background: #fff3cd; color: #856404; padding: 8px 16px; border-radius: 50px; font-size: 0.85rem; font-weight: 700; border: 2px solid var(--gold); }
+        .confirmed-badge { display: inline-block; background: #d4edda; color: #155724; padding: 8px 16px; border-radius: 50px; font-size: 0.85rem; font-weight: 700; border: 2px solid var(--success); }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes scaleIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2.2rem; }
+            .teacher-profile { flex-direction: column; text-align: center; }
+            .main-menu { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+            .radio-group { grid-template-columns: repeat(2, 1fr); }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .settings-form { grid-template-columns: 1fr; }
+            .affiliate-stats { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="glow-orb"></div>
+    <div class="glow-orb"></div>
+
+    <!-- Student Login Overlay -->
+    <div class="login-overlay" id="studentLoginOverlay">
+        <div class="login-box">
+            <button class="close-btn" onclick="closeStudentLogin()">&times;</button>
+            <h2>🎓 دخول التلميذ</h2>
+            <div class="form-group"><label>رقم التسجيل (الباركود)</label><input type="text" id="studentLoginId" placeholder="أدخل رقم التسجيل" style="text-align:center; letter-spacing:2px;"></div>
+            <div class="form-group"><label>رقم الهاتف</label><input type="password" id="studentLoginPhone" placeholder="أدخل رقم هاتفك"></div>
+            <button class="login-submit" onclick="doStudentLogin()" style="background:linear-gradient(135deg, var(--success), var(--success-dark));">تسجيل الدخول</button>
+            <p class="hint">رقم التسجيل موجود في بطاقة الباركود<br>رقم الهاتف هو الذي سجلته به</p>
+        </div>
+    </div>
+
+    <!-- Teacher Login Overlay -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-box">
+            <button class="close-btn" onclick="closeLogin()">&times;</button>
+            <h2>🔐 دخول الأستاذ</h2>
+            <div class="form-group"><label>اسم المستخدم</label><input type="text" id="loginUser" placeholder="أدخل اسم المستخدم"></div>
+            <div class="form-group"><label>كلمة المرور</label><input type="password" id="loginPass" placeholder="أدخل كلمة المرور"></div>
+            <button class="login-submit" onclick="doLogin()">تسجيل الدخول</button>
+            <p class="hint">المستخدم: prof | كلمة المرور: 1234</p>
+        </div>
+    </div>
+
+    <!-- Affiliate Login Overlay -->
+    <div class="login-overlay" id="affiliateLoginOverlay">
+        <div class="login-box">
+            <button class="close-btn" onclick="closeAffiliateLogin()">&times;</button>
+            <h2>🎯 دخول المروج</h2>
+            <div class="form-group"><label>اسم المروج</label><input type="text" id="affiliateLoginName" placeholder="أدخل اسمك"></div>
+            <div class="form-group"><label>رقم الهاتف</label><input type="password" id="affiliateLoginPhone" placeholder="أدخل رقم هاتفك"></div>
+            <button class="login-submit" onclick="doAffiliateLogin()" style="background:linear-gradient(135deg, var(--gold), #e6ac00); color: var(--dark);">تسجيل الدخول</button>
+        </div>
+    </div>
+
+    <!-- Affiliate Registration Overlay -->
+    <div class="login-overlay" id="affiliateRegOverlay">
+        <div class="login-box">
+            <button class="close-btn" onclick="closeAffiliateReg()">&times;</button>
+            <h2>🎯 تسجيل مروج جديد</h2>
+            <div class="form-group"><label>اسم المروج <span style="color:var(--secondary)">*</span></label><input type="text" id="affiliateName" placeholder="أدخل اسمك الكامل"></div>
+            <div class="form-group"><label>رقم الهاتف <span style="color:var(--secondary)">*</span></label><input type="tel" id="affiliatePhone" placeholder="مثال: 0770032735"></div>
+            <div class="form-group"><label>معلومات إضافية (اختياري)</label><input type="text" id="affiliateInfo" placeholder="مثال: تلغرام، فيسبوك..."></div>
+            <button class="login-submit" onclick="registerAffiliate()" style="background:linear-gradient(135deg, var(--gold), #e6ac00); color: var(--dark);">تسجيل</button>
+            <p class="hint">ستحصل على رمز كوبون فريد بمجرد التسجيل</p>
+        </div>
+    </div>
+
+    <!-- Affiliate Options Popup -->
+    <div class="login-overlay" id="affiliateOptionsOverlay">
+        <div class="login-box">
+            <button class="close-btn" onclick="closeAffiliateOptions()">&times;</button>
+            <h2>🎯 خيارات المروج</h2>
+            <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 20px;">
+                <button onclick="showAffiliateReg()" style="padding: 18px; background: linear-gradient(135deg, var(--gold), #e6ac00); color: var(--dark); border: none; border-radius: 12px; font-size: 1.1rem; font-weight: 700; cursor: pointer;">➕ تسجيل مروج جديد</button>
+                <button onclick="openAffiliateLogin()" style="padding: 18px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; border: none; border-radius: 12px; font-size: 1.1rem; font-weight: 700; cursor: pointer;">🔐 دخول مروج مسجل</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Teacher Profile -->
+        <div class="teacher-profile" id="teacherProfile">
+            <img src="https://agent-cdn.minimax.io/mcp/anon/general/1783545922_e73ccb69.jpg" alt="براح عبد الرشيد" class="teacher-photo">
+            <div class="teacher-info">
+                <h2>براح عبد الرشيد</h2>
+                <div class="role">⚛️ أستاذ مادة الفيزياء</div>
+                <p class="bio">أستاذ متخصص في تدريس الفيزياء للمرحلة الثانوية بخبرة تزيد عن 10 سنوات.</p>
+                <div class="teacher-contacts"><span>📞 0770032735</span><span>📧 rachid.berrah@gmail.com</span></div>
+                <div class="teacher-social">
+                    <a href="https://t.me/BERRAH_PHYSICS" target="_blank" class="telegram">📱 تلغرام</a>
+                    <a href="https://youtube.com/@berrah_phys_34" target="_blank" class="youtube">▶️ يوتيوب</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Header -->
+        <div class="header" id="mainHeader">
+            <div class="header-badge">🎓 منصة التعليم الحديثة</div>
+            <h1>مرحباً بك في <span>مركز براح</span></h1>
+            <p>اختر ما تريد القيام به من القائمة أدناه</p>
+        </div>
+
+        <!-- Main Menu -->
+        <div class="main-menu" id="mainMenu">
+            <div class="menu-card new-student" onclick="showNewStudentForm()"><div class="icon">📝</div><h3>تسجيل تلميذ جديد</h3><p>سجّل بياناتك واحصل على رقم باركود خاص بك</p></div>
+            <div class="menu-card exist-student" onclick="openStudentLogin()"><div class="icon">🎓</div><h3>دخول تلميذ</h3><p>لتلميذ مسجل سابقاً - دخول بحسابك</p></div>
+            <div class="menu-card teacher" onclick="openLogin()"><div class="icon">👨‍🏫</div><h3>دخول الأستاذ</h3><p>الوصول إلى لوحة التحكم والإحصائيات</p></div>
+            <div class="menu-card affiliate" onclick="showAffiliateOptions()"><div class="icon">🎯</div><h3>تسجيل مروج</h3><p>سجّل كمروج واحصل على 500 دج لكل تلميذ</p></div>
+        </div>
+
+        <!-- New Student Form Page -->
+        <div class="page-container" id="newStudentPage">
+            <div class="page-header">
+                <button class="back-btn" onclick="goBack()">→</button>
+                <h2>📝 تسجيل تلميذ جديد</h2>
+            </div>
+            <div class="form-card">
+                <form id="registrationForm">
+                    <div class="section-title"><div class="icon">👤</div><h3>معلومات الطالب</h3></div>
+                    <div class="form-group full-width"><label>الإسم الكامل <span class="required">*</span></label><input type="text" id="fullName" required placeholder="أدخل الإسم واللقب"></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>تاريخ الميلاد <span class="required">*</span></label><input type="date" id="birthDate" required></div>
+                        <div class="form-group"><label>مكان الميلاد <span class="required">*</span></label><input type="text" id="birthPlace" required placeholder="مثال: الجزائر"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>رقم هاتف التلميذ <span class="required">*</span></label><input type="tel" id="studentPhone" required placeholder="مثال: 0770032735" pattern="^(0[5-7][0-9]{8}|0[5-7][0-9]{7})$"></div>
+                        <div class="form-group"><label>بلدية الإقامة <span class="required">*</span></label><input type="text" id="municipality" required placeholder="مثال: باب الزوار"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>المستوى الدراسي <span class="required">*</span></label><select id="gradeLevel" required><option value="" disabled selected>اختر المستوى</option><option value="أولى ثانوي">أولى ثانوي</option><option value="ثانية ثانوي">ثانية ثانوي</option><option value="ثالثة ثانوي">ثالثة ثانوي</option></select></div>
+                        <div class="form-group"><label>الثانوية <span class="required">*</span></label><select id="school" required><option value="" disabled selected>اختر الثانوية</option><option value="ثانوية محمد المقراني">ثانوية محمد المقراني</option><option value="ثانوية هواري بومدين">ثانوية هواري بومدين</option><option value="ثانوية أول نوفمبر 1954">ثانوية أول نوفمبر 1954</option><option value="ثانوية السعيد زروقي">ثانوية السعيد زروقي</option><option value="ثانوية علي ماضوي">ثانوية علي ماضوي</option><option value="ثانوية عوين الزريقة">ثانوية عوين الزريقة</option><option value="ثانوية القطب الحضري">ثانوية القطب الحضري</option><option value="ثانوية بئر الصنب">ثانوية بئر الصنب</option><option value="ثانوية الحمادية">ثانوية الحمادية</option><option value="ثانوية الزقر">ثانوية الزقر</option><option value="ثانوية بومرقد">ثانوية بومرقد</option><option value="ثانوية العناصر">ثانوية العناصر</option><option value="ثانوية رابح بوعرينة">ثانوية رابح بوعرينة</option><option value="أخرى">أخرى (غير مدرجة)</option></select></div>
+                    </div>
+                    <div class="form-group full-width hidden-field" id="otherSchoolField"><label>اسم الثانوية <span class="required">*</span></label><input type="text" id="otherSchoolName" placeholder="أدخل اسم الثانوية"></div>
+                    <div class="form-group full-width"><label>المعدل <span class="required">*</span></label><div class="radio-group"><div class="radio-option"><input type="radio" name="average" id="avg1" value="أقل من 10"><label for="avg1">أقل من 10</label></div><div class="radio-option"><input type="radio" name="average" id="avg2" value="10-12"><label for="avg2">10 - 12</label></div><div class="radio-option"><input type="radio" name="average" id="avg3" value="12-15"><label for="avg3">12 - 15</label></div><div class="radio-option"><input type="radio" name="average" id="avg4" value="15+"><label for="avg4">15+</label></div></div></div>
+                    <div class="section-title"><div class="icon">👨‍👩‍👧</div><h3>معلومات الولي</h3></div>
+                    <div class="form-row"><div class="form-group"><label>اسم الولي <span class="required">*</span></label><input type="text" id="guardianName" required placeholder="اسم الولي"></div><div class="form-group"><label>رقم هاتف الولي <span class="required">*</span></label><input type="tel" id="guardianPhone" required placeholder="مثال: 0770032735" pattern="^(0[5-7][0-9]{8}|0[5-7][0-9]{7})$"></div></div>
+                    <div class="section-title"><div class="icon">📢</div><h3>كيف سمع بنا؟</h3></div>
+                    <div class="form-group full-width"><div class="radio-group"><div class="radio-option"><input type="radio" name="source" id="src1" value="مواقع التواصل"><label for="src1">📱 التواصل</label></div><div class="radio-option"><input type="radio" name="source" id="src2" value="صديق"><label for="src2">👫 صديق</label></div><div class="radio-option"><input type="radio" name="source" id="src3" value="أستاذ"><label for="src3">👨‍🏫 أستاذ</label></div><div class="radio-option"><input type="radio" name="source" id="src4" value="مروج"><label for="src4">🎯 مروج</label></div></div></div>
+                    <div class="section-title"><div class="icon">🎟️</div><h3>رمز الكوبون (اختياري)</h3></div>
+                    <div class="form-group full-width"><label>هل لديك رمز كوبون من مروج؟</label><input type="text" id="couponCode" placeholder="أدخل رمز الكوبون هنا" style="text-transform:uppercase;"><p style="color:#856404; font-size:0.85rem; margin-top:8px;">💡 إذا سجلتك مروج، أدخل رمز الكوبون الخاص به</p></div>
+                    <div class="barcode-preview" id="barcodePreview">
+                        <h3>🎫 رقم التسجيل الخاص بك</h3>
+                        <div class="student-id-display" id="studentIdDisplay"></div>
+                        <svg id="barcodeSvg"></svg>
+                        <div class="coupon-section" id="couponSection"><div class="coupon-icon">🎁</div><h4>رمز الكوبون الخاص بك</h4><div class="coupon-code-display" id="couponCodeDisplay"></div><div class="balance-display">💰 رصيدك: <span id="balanceAmount">0</span> دج</div></div>
+                        <div class="barcode-actions" id="barcodeActions" style="display:none;"><button type="button" class="print" onclick="printBarcode()">🖨️ طباعة</button><button type="button" class="download" onclick="downloadBarcodeImage()">💾 تحميل</button></div>
+                    </div>
+                    <button type="submit" class="submit-btn" id="submitBtn"><span class="btn-text">💾 حفظ البيانات</span><span class="spinner"></span></button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Teacher Panel -->
+        <div class="teacher-panel" id="teacherPanel">
+            <div class="page-header" style="margin-bottom: 25px;"><button class="back-btn" onclick="goBackTeacher()">→</button><h2>👨‍🏫 لوحة تحكم الأستاذ</h2></div>
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-number" id="statCount">0</div><div class="stat-label">إجمالي المسجلين</div></div>
+                <div class="stat-card"><div class="stat-number" id="statPending">0</div><div class="stat-label">بانتظار التأكيد</div></div>
+                <div class="stat-card"><div class="stat-number" id="statConfirmed">0</div><div class="stat-label">مؤكدين</div></div>
+                <div class="stat-card"><div class="stat-number" id="statAffiliates">0</div><div class="stat-label">أرباح المروجين</div></div>
+            </div>
+            <button class="download-btn" onclick="downloadExcel()"><span>📊</span><span>تحميل ملف Excel</span></button>
+            <div class="students-table-container">
+                <h3 style="color:var(--dark); margin-bottom:15px; font-size:1.1rem;">📋 قائمة التلاميذ</h3>
+                <div id="studentsTableWrapper"></div>
+            </div>
+            <div class="settings-section"><h3>⚙️ إعدادات الحساب</h3><div class="settings-form"><div class="form-group"><label>اسم المستخدم الجديد</label><input type="text" id="newUsername" placeholder="اسم المستخدم"></div><div class="form-group"><label>كلمة المرور الحالية</label><input type="password" id="currentPassword" placeholder="كلمة المرور"></div><div class="form-group"><label>كلمة المرور الجديدة</label><input type="password" id="newPassword" placeholder="كلمة المرور"></div><div class="form-group"><label>تأكيد كلمة المرور</label><input type="password" id="confirmPassword" placeholder="تأكيد"></div><button class="save-settings-btn" onclick="saveSettings()">💾 حفظ</button></div></div>
+            <button class="logout-btn" onclick="doLogout()">🚪 تسجيل الخروج</button>
+        </div>
+
+        <!-- Student Pending Dashboard -->
+        <div class="student-pending-dashboard" id="studentPendingDashboard">
+            <div class="page-header" style="margin-bottom: 25px;"><button class="back-btn" onclick="goBackStudent()">→</button><h2>⏳ بانتظار التأكيد</h2></div>
+            <div style="background: linear-gradient(135deg, #fff3cd, #ffeeba); border-radius: 20px; padding: 30px; text-align: center; margin-bottom: 25px; border: 3px dashed var(--gold);">
+                <div style="font-size: 4rem; margin-bottom: 15px;">⏳</div>
+                <h3 style="color: #856404; font-size: 1.3rem; margin-bottom: 10px;">تسجيلك معلق!</h3>
+                <p style="color: #856404; font-size: 1rem; line-height: 1.8;">
+                    تم استلام تسجيلك بنجاح<br>
+                    رقمك: <strong id="pendingStudentId" style="font-size: 1.2rem; color: var(--secondary);">---</strong><br><br>
+                    🔔 <strong>في انتظار تأكيد الأستاذ</strong><br>
+                    سيتم تفعيل رصيدك (1000 دج) وأرباح المروج (500 دج)<br>
+                    بعد التأكد من دفعك
+                </p>
+            </div>
+            <div style="background: white; border-radius: 15px; padding: 25px; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
+                <h4 style="color: var(--dark); margin-bottom: 15px;">📋 تفاصيل التسجيل</h4>
+                <div style="display: grid; gap: 10px;">
+                    <div style="display: flex; justify-content: space-between; padding: 10px; background: #f8f9fa; border-radius: 8px;"><span style="color: #666;">رقم التسجيل:</span><strong id="pendingRegId" style="color: var(--secondary);">---</strong></div>
+                    <div style="display: flex; justify-content: space-between; padding: 10px; background: #f8f9fa; border-radius: 8px;"><span style="color: #666;">الاسم:</span><strong id="pendingName">---</strong></div>
+                    <div style="display: flex; justify-content: space-between; padding: 10px; background: #f8f9fa; border-radius: 8px;"><span style="color: #666;">المستوى:</span><strong id="pendingGrade">---</strong></div>
+                    <div style="display: flex; justify-content: space-between; padding: 10px; background: #f8f9fa; border-radius: 8px;" id="pendingAffiliateRow"><span style="color: #666;">المروج:</span><strong id="pendingAffiliate" style="color: var(--gold);">---</strong></div>
+                    <div style="display: flex; justify-content: space-between; padding: 10px; background: linear-gradient(135deg, #d4edda, #c3e6cb); border-radius: 8px;"><span style="color: #155724;">رصيدك عند التفعيل:</span><strong style="color: var(--success);">1000 دج</strong></div>
+                </div>
+            </div>
+            <button class="logout-btn" onclick="doStudentLogout()" style="margin-top: 25px;">🚪 تسجيل الخروج</button>
+        </div>
+
+        <!-- Student Dashboard -->
+        <div class="student-dashboard" id="studentDashboard">
+            <div class="page-header" style="margin-bottom: 25px;"><button class="back-btn" onclick="goBackStudent()">→</button><h2>🎓 حسابي</h2></div>
+            <div class="student-profile-card"><div class="student-avatar">👤</div><div class="student-name" id="dashStudentName">---</div><div class="student-id" id="dashStudentId">---</div></div>
+            <div class="balance-card"><div class="balance-icon">💰</div><div class="balance-label">رصيدك المتراكم</div><div class="balance-value" id="dashBalance">0 دج</div></div>
+            <div class="coupon-info-card"><div class="coupon-info-title">🎟️ رمز الكوبون الخاص بك</div><div class="coupon-code-box" id="dashCouponCode">---</div><button class="copy-coupon-btn" onclick="copyCouponCode()">📋 نسخ الرمز</button></div>
+            <div class="referrals-section"><h3>📋 من استخدم كوبونك</h3><div id="referralsList"><p style="text-align:center; color:#999; padding:30px;">لا يوجد حالياً</p></div></div>
+            <button class="logout-btn" onclick="doStudentLogout()">🚪 تسجيل الخروج</button>
+        </div>
+
+        <!-- Affiliate Dashboard -->
+        <div class="affiliate-panel" id="affiliatePanel">
+            <div class="page-header" style="margin-bottom: 25px;"><button class="back-btn" onclick="goBackAffiliate()">→</button><h2>🎯 لوحة المروج</h2></div>
+            <div class="affiliate-card"><div class="affiliate-icon">🎯</div><h3>مرحباً بك يا <span id="affiliateNameDisplay">المروج</span></h3><p>هذا هو رمز كوبونك الفريد - شاركه مع التلاميذ</p></div>
+            <div style="text-align: center;"><div class="affiliate-code-box" id="affiliateCodeDisplay">---</div><p style="color:#666; margin-bottom: 15px;">🖱️ انسخ الرمز للمشاركة</p><button class="copy-coupon-btn" onclick="copyAffiliateCode()" style="margin-bottom: 25px;">📋 نسخ الرمز</button></div>
+            <div class="affiliate-stats"><div class="affiliate-stat"><div class="stat-value" id="affiliateStudents">0</div><div class="stat-label">عدد التلاميذ المسجلين بكوبونك</div></div><div class="affiliate-stat"><div class="stat-value" id="affiliateEarnings">0 دج</div><div class="stat-label">أرباحك الإجمالية</div></div></div>
+            <div class="referrals-section"><h3>📋 التلاميذ المسجلين بكوبونك</h3><div id="affiliateStudentsList"><p style="text-align:center; color:#999; padding:30px;">لا يوجد حالياً</p></div></div>
+            <button class="logout-btn" onclick="doAffiliateLogout()">🚪 تسجيل الخروج</button>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer" id="mainFooter"><p>جميع الحقوق محفوظة © 2025 مركز براح للتعليم</p></div>
+    </div>
+
+    <div class="toast" id="toast"><span id="toastIcon">✅</span><span id="toastMessage">تم الحفظ بنجاح!</span></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        // Data
+        var registrations = JSON.parse(localStorage.getItem('registrations') || '[]');
+        var affiliates = JSON.parse(localStorage.getItem('affiliates') || '[]');
+        var studentCounter = parseInt(localStorage.getItem('studentCounter') || '0');
+        var affiliateCounter = parseInt(localStorage.getItem('affiliateCounter') || '0');
+        var savedCredentials = JSON.parse(localStorage.getItem('teacherCredentials') || 'null');
+        var TEACHER_USER = savedCredentials ? savedCredentials.username : 'prof';
+        var TEACHER_PASS = savedCredentials ? savedCredentials.password : '1234';
+        var AFFILIATE_BONUS = 500;
+        var STUDENT_BONUS = 1000;
+        var isTeacherLoggedIn = false;
+        var isStudentLoggedIn = false;
+        var isAffiliateLoggedIn = false;
+        var currentStudentIndex = -1;
+        var currentAffiliateIndex = -1;
+        var currentStudentId = '';
+        var currentCouponCode = '';
+
+        // Navigation
+        function showNewStudentForm() {
+            document.getElementById('teacherProfile').style.display = 'none';
+            document.getElementById('mainHeader').style.display = 'none';
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('mainFooter').style.display = 'none';
+            document.getElementById('newStudentPage').classList.add('show');
+        }
+        function goBack() {
+            document.getElementById('teacherProfile').style.display = 'flex';
+            document.getElementById('mainHeader').style.display = 'block';
+            document.getElementById('mainMenu').style.display = 'grid';
+            document.getElementById('mainFooter').style.display = 'block';
+            document.getElementById('newStudentPage').classList.remove('show');
+            document.getElementById('barcodePreview').classList.remove('show');
+            document.getElementById('registrationForm').reset();
+        }
+        function goBackTeacher() { hideTeacherPanel(); }
+        function goBackStudent() { doStudentLogout(); }
+        function goBackAffiliate() { doAffiliateLogout(); }
+
+        // Affiliate Functions
+        function showAffiliateOptions() { document.getElementById('affiliateOptionsOverlay').classList.add('show'); }
+        function closeAffiliateOptions() { document.getElementById('affiliateOptionsOverlay').classList.remove('show'); }
+        function showAffiliateReg() { closeAffiliateOptions(); document.getElementById('affiliateRegOverlay').classList.add('show'); }
+        function closeAffiliateReg() { document.getElementById('affiliateRegOverlay').classList.remove('show'); document.getElementById('affiliateName').value = ''; document.getElementById('affiliatePhone').value = ''; document.getElementById('affiliateInfo').value = ''; }
+        function registerAffiliate() {
+            var name = document.getElementById('affiliateName').value.trim();
+            var phone = document.getElementById('affiliatePhone').value.trim();
+            var info = document.getElementById('affiliateInfo').value.trim();
+            if (!name || !phone) { showToast('يرجى ملء جميع الحقول المطلوبة!', true); return; }
+            for (var i = 0; i < affiliates.length; i++) { if (affiliates[i]['رقم الهاتف'] === phone) { showToast('هذا الرقم مسجل مسبقاً!', true); return; } }
+            affiliateCounter++;
+            localStorage.setItem('affiliateCounter', affiliateCounter.toString());
+            var affiliateCode = 'AFF' + affiliateCounter.toString().padStart(4, '0') + Math.floor(100 + Math.random() * 900);
+            var newAffiliate = { 'اسم المروج': name, 'رقم الهاتف': phone, 'معلومات إضافية': info, 'رمز الكوبون': affiliateCode, 'عدد التلاميذ': 0, 'الأرباح': 0, 'تلاميذ مؤكدين': 0 };
+            affiliates.push(newAffiliate);
+            localStorage.setItem('affiliates', JSON.stringify(affiliates));
+            closeAffiliateReg();
+            currentAffiliateIndex = affiliates.length - 1;
+            isAffiliateLoggedIn = true;
+            showAffiliateDashboard();
+            showToast('تم التسجيل بنجاح! رمز كوبونك: ' + affiliateCode, false);
+        }
+        function openAffiliateLogin() { closeAffiliateOptions(); document.getElementById('affiliateLoginOverlay').classList.add('show'); }
+        function closeAffiliateLogin() { document.getElementById('affiliateLoginOverlay').classList.remove('show'); document.getElementById('affiliateLoginName').value = ''; document.getElementById('affiliateLoginPhone').value = ''; }
+        function doAffiliateLogin() {
+            var name = document.getElementById('affiliateLoginName').value.trim();
+            var phone = document.getElementById('affiliateLoginPhone').value.trim();
+            if (!name || !phone) { showToast('يرجى إدخال الاسم ورقم الهاتف!', true); return; }
+            var foundIndex = -1;
+            for (var i = 0; i < affiliates.length; i++) { if (affiliates[i]['اسم المروج'] === name && affiliates[i]['رقم الهاتف'] === phone) { foundIndex = i; break; } }
+            if (foundIndex === -1) { showToast('المعلومات غير صحيحة!', true); return; }
+            currentAffiliateIndex = foundIndex;
+            isAffiliateLoggedIn = true;
+            closeAffiliateLogin();
+            showAffiliateDashboard();
+            showToast('مرحباً ' + affiliates[foundIndex]['اسم المروج'], false);
+        }
+        function showAffiliateDashboard() {
+            document.getElementById('teacherProfile').style.display = 'none';
+            document.getElementById('mainHeader').style.display = 'none';
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('mainFooter').style.display = 'none';
+            document.getElementById('affiliatePanel').classList.add('show');
+            var affiliate = affiliates[currentAffiliateIndex];
+            document.getElementById('affiliateNameDisplay').textContent = affiliate['اسم المروج'];
+            document.getElementById('affiliateCodeDisplay').textContent = affiliate['رمز الكوبون'];
+            // Count confirmed students only
+            var confirmedStudents = 0;
+            for (var i = 0; i < registrations.length; i++) {
+                if (registrations[i]['مروج'] === affiliate['رمز الكوبون'] && registrations[i]['مؤكد'] === true) {
+                    confirmedStudents++;
+                }
+            }
+            document.getElementById('affiliateStudents').textContent = confirmedStudents;
+            document.getElementById('affiliateEarnings').textContent = (confirmedStudents * AFFILIATE_BONUS) + ' دج';
+            var studentsHtml = '';
+            var hasStudents = false;
+            for (var j = 0; j < registrations.length; j++) {
+                if (registrations[j]['مروج'] === affiliate['رمز الكوبون']) {
+                    hasStudents = true;
+                    var statusBadge = registrations[j]['مؤكد'] ? '<span class="confirmed-badge">✓ مؤكد</span>' : '<span class="pending-badge">⏳ معلق</span>';
+                    studentsHtml += '<div class="referral-item"><div><div class="referral-name">' + (registrations[j]['الإسم الكامل'] || '') + '</div><div class="referral-date">' + (registrations[j]['تاريخ التسجيل'] || '') + '</div></div><div style="display:flex; align-items:center; gap:10px;">' + statusBadge + '<span class="referral-bonus">' + (registrations[j]['مؤكد'] ? '+500 دج' : '0 دج') + '</span></div></div>';
+                }
+            }
+            if (!hasStudents) { document.getElementById('affiliateStudentsList').innerHTML = '<p style="text-align:center; color:#999; padding:30px;">لا يوجد تلاميذ مسجلين بكوبونك بعد</p>'; }
+            else { document.getElementById('affiliateStudentsList').innerHTML = studentsHtml; }
+        }
+        function copyAffiliateCode() {
+            var code = document.getElementById('affiliateCodeDisplay').textContent;
+            if (code && code !== '---') {
+                navigator.clipboard.writeText(code).then(function() { showToast('تم نسخ الرمز!', false); }).catch(function() {
+                    var textarea = document.createElement('textarea'); textarea.value = code; document.body.appendChild(textarea); textarea.select(); document.execCommand('copy'); document.body.removeChild(textarea); showToast('تم نسخ الرمز!', false);
+                });
+            }
+        }
+        function doAffiliateLogout() {
+            isAffiliateLoggedIn = false;
+            currentAffiliateIndex = -1;
+            document.getElementById('affiliatePanel').classList.remove('show');
+            document.getElementById('teacherProfile').style.display = 'flex';
+            document.getElementById('mainHeader').style.display = 'block';
+            document.getElementById('mainMenu').style.display = 'grid';
+            document.getElementById('mainFooter').style.display = 'block';
+            showToast('تم تسجيل الخروج', false);
+        }
+
+        // Student Login
+        function openStudentLogin() { document.getElementById('studentLoginOverlay').classList.add('show'); }
+        function closeStudentLogin() { document.getElementById('studentLoginOverlay').classList.remove('show'); document.getElementById('studentLoginId').value = ''; document.getElementById('studentLoginPhone').value = ''; }
+        function doStudentLogin() {
+            var studentId = document.getElementById('studentLoginId').value.trim().replace(/\s/g, '');
+            var studentPhone = document.getElementById('studentLoginPhone').value.trim().replace(/\s/g, '');
+            if (!studentId || !studentPhone) { showToast('يرجى إدخال رقم التسجيل ورقم الهاتف!', true); return; }
+            var foundIndex = -1;
+            for (var i = 0; i < registrations.length; i++) {
+                var regId = (registrations[i]['رقم التسجيل'] || '').replace(/\s/g, '');
+                var regPhone = (registrations[i]['رقم هاتف التلميذ'] || '').replace(/\s/g, '');
+                if (regId === studentId && regPhone === studentPhone) { foundIndex = i; break; }
+            }
+            if (foundIndex === -1) { showToast('رقم التسجيل أو رقم الهاتف غير صحيح!', true); return; }
+            isStudentLoggedIn = true;
+            currentStudentIndex = foundIndex;
+            closeStudentLogin();
+            if (registrations[foundIndex]['مؤكد'] === true) {
+                showStudentDashboard(foundIndex);
+            } else {
+                showStudentPendingDashboard(foundIndex);
+            }
+            showToast('مرحباً ' + registrations[foundIndex]['الإسم الكامل'], false);
+        }
+        function showStudentPendingDashboard(index) {
+            var student = registrations[index];
+            document.getElementById('teacherProfile').style.display = 'none';
+            document.getElementById('mainHeader').style.display = 'none';
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('mainFooter').style.display = 'none';
+            document.getElementById('studentPendingDashboard').classList.add('show');
+            document.getElementById('studentDashboard').classList.remove('show');
+            document.getElementById('pendingStudentId').textContent = (student['رقم التسجيل'] || '---').replace(/(\d{4})(?!$)/g, '$1 ');
+            document.getElementById('pendingRegId').textContent = student['رقم التسجيل'] || '---';
+            document.getElementById('pendingName').textContent = student['الإسم الكامل'] || '---';
+            document.getElementById('pendingGrade').textContent = student['المستوى الدراسي'] || '---';
+            if (student['مروج']) {
+                document.getElementById('pendingAffiliateRow').style.display = 'flex';
+                document.getElementById('pendingAffiliate').textContent = student['مروج'];
+            } else {
+                document.getElementById('pendingAffiliateRow').style.display = 'none';
+            }
+        }
+        function showStudentDashboard(index) {
+            var student = registrations[index];
+            document.getElementById('teacherProfile').style.display = 'none';
+            document.getElementById('mainHeader').style.display = 'none';
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('mainFooter').style.display = 'none';
+            document.getElementById('studentPendingDashboard').classList.remove('show');
+            document.getElementById('studentDashboard').classList.add('show');
+            document.getElementById('dashStudentName').textContent = student['الإسم الكامل'] || '---';
+            document.getElementById('dashStudentId').textContent = (student['رقم التسجيل'] || '---').replace(/(\d{4})(?!$)/g, '$1 ');
+            document.getElementById('dashBalance').textContent = (parseInt(student['الرصيد المتراكم'] || 0)).toLocaleString('ar-DZ') + ' دج';
+            document.getElementById('dashCouponCode').textContent = student['رمز الكوبون'] || '---';
+            var referralsHtml = '';
+            var hasReferrals = false;
+            for (var i = 0; i < registrations.length; i++) {
+                if (registrations[i]['مروج'] === student['رمز الكوبون'] && registrations[i]['مؤكد'] === true) {
+                    hasReferrals = true;
+                    referralsHtml += '<div class="referral-item"><div><div class="referral-name">' + (registrations[i]['الإسم الكامل'] || '') + '</div><div class="referral-date">' + (registrations[i]['تاريخ التسجيل'] || '') + '</div></div><div class="referral-bonus">+500 دج</div></div>';
+                }
+            }
+            if (!hasReferrals) { document.getElementById('referralsList').innerHTML = '<p style="text-align:center; color:#999; padding:30px;">لا يوجد حالياً</p>'; }
+            else { document.getElementById('referralsList').innerHTML = referralsHtml; }
+        }
+        function doStudentLogout() {
+            isStudentLoggedIn = false;
+            currentStudentIndex = -1;
+            document.getElementById('studentDashboard').classList.remove('show');
+            document.getElementById('studentPendingDashboard').classList.remove('show');
+            document.getElementById('teacherProfile').style.display = 'flex';
+            document.getElementById('mainHeader').style.display = 'block';
+            document.getElementById('mainMenu').style.display = 'grid';
+            document.getElementById('mainFooter').style.display = 'block';
+        }
+        function copyCouponCode() {
+            var code = document.getElementById('dashCouponCode').textContent;
+            if (code && code !== '---') {
+                navigator.clipboard.writeText(code).then(function() {
+                    var btn = document.querySelector('.copy-coupon-btn');
+                    var oldText = btn.textContent;
+                    btn.textContent = '✅ تم النسخ!';
+                    btn.classList.add('copied');
+                    showToast('تم نسخ رمز الكوبون!', false);
+                    setTimeout(function() { btn.textContent = oldText; btn.classList.remove('copied'); }, 2000);
+                }).catch(function() {
+                    var textarea = document.createElement('textarea'); textarea.value = code; document.body.appendChild(textarea); textarea.select(); document.execCommand('copy'); document.body.removeChild(textarea); showToast('تم نسخ رمز الكوبون!', false);
+                });
+            }
+        }
+
+        // Teacher Functions
+        function openLogin() { document.getElementById('loginOverlay').classList.add('show'); }
+        function closeLogin() { document.getElementById('loginOverlay').classList.remove('show'); document.getElementById('loginUser').value = ''; document.getElementById('loginPass').value = ''; }
+        function doLogin() {
+            var user = document.getElementById('loginUser').value.trim();
+            var pass = document.getElementById('loginPass').value;
+            if (user === TEACHER_USER && pass === TEACHER_PASS) { isTeacherLoggedIn = true; closeLogin(); showTeacherPanel(); showToast('تم تسجيل الدخول بنجاح!', false); }
+            else { showToast('المعلومات غير صحيحة!', true); }
+        }
+        function doLogout() { isTeacherLoggedIn = false; hideTeacherPanel(); showToast('تم تسجيل الخروج', false); }
+        function showTeacherPanel() {
+            document.getElementById('teacherProfile').style.display = 'none';
+            document.getElementById('mainHeader').style.display = 'none';
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('mainFooter').style.display = 'none';
+            document.getElementById('teacherPanel').classList.add('show');
+            updateStats();
+            renderStudentsTable();
+        }
+        function hideTeacherPanel() {
+            document.getElementById('teacherPanel').classList.remove('show');
+            document.getElementById('teacherProfile').style.display = 'flex';
+            document.getElementById('mainHeader').style.display = 'block';
+            document.getElementById('mainMenu').style.display = 'grid';
+            document.getElementById('mainFooter').style.display = 'block';
+        }
+        function updateStats() {
+            var total = registrations.length;
+            var pending = 0;
+            var confirmed = 0;
+            var totalAffiliateEarnings = 0;
+            for (var i = 0; i < registrations.length; i++) {
+                if (registrations[i]['مؤكد'] === true) { confirmed++; }
+                else { pending++; }
+                if (registrations[i]['أرباح المروج']) { totalAffiliateEarnings += parseInt(registrations[i]['أرباح المروج']) || 0; }
+            }
+            document.getElementById('statCount').textContent = total;
+            document.getElementById('statPending').textContent = pending;
+            document.getElementById('statConfirmed').textContent = confirmed;
+            document.getElementById('statAffiliates').textContent = totalAffiliateEarnings.toLocaleString('ar-DZ') + ' دج';
+        }
+        function renderStudentsTable() {
+            var wrapper = document.getElementById('studentsTableWrapper');
+            if (registrations.length === 0) { wrapper.innerHTML = '<p style="text-align:center; color:#999; padding:30px;">لا يوجد تلاميذ مسجلين</p>'; return; }
+            var html = '<table class="students-table"><thead><tr><th>الحالة</th><th>رقم التسجيل</th><th>الإسم</th><th>المستوى</th><th>المصدر</th><th>تأكيد الدفع</th><th>حذف</th></tr></thead><tbody>';
+            for (var k = 0; k < registrations.length; k++) {
+                var reg = registrations[k];
+                var isConfirmed = reg['مؤكد'] === true;
+                var statusClass = isConfirmed ? 'status-confirmed' : 'status-pending';
+                var statusText = isConfirmed ? '✓ مؤكد' : '⏳ معلق';
+                var confirmBtn = isConfirmed ? '<span style="color:green; font-weight:bold;">✓ تم</span>' : '<button class="confirm-btn" onclick="confirmPayment(' + k + ')">✓ تأكيد</button>';
+                html += '<tr><td><span class="' + statusClass + '">' + statusText + '</span></td><td>' + (reg['رقم التسجيل'] || '') + '</td><td>' + (reg['الإسم الكامل'] || '') + '</td><td>' + (reg['المستوى الدراسي'] || '') + '</td><td>' + (reg['كيف سمع بنا'] || '') + '</td><td>' + confirmBtn + '</td><td><button class="delete-btn" onclick="deleteStudent(' + k + ')">حذف</button></td></tr>';
+            }
+            html += '</tbody></table>';
+            wrapper.innerHTML = html;
+        }
+        function confirmPayment(index) {
+            var reg = registrations[index];
+            if (reg['مؤكد'] === true) { showToast('هذا التلميذ مؤكد مسبقاً!', true); return; }
+            // Update student balance
+            reg['مؤكد'] = true;
+            reg['الرصيد المتراكم'] = STUDENT_BONUS;
+            registrations[index] = reg;
+            localStorage.setItem('registrations', JSON.stringify(registrations));
+            // Update affiliate earnings if there's an affiliate coupon
+            if (reg['مروج']) {
+                for (var i = 0; i < affiliates.length; i++) {
+                    if (affiliates[i]['رمز الكوبون'] === reg['مروج']) {
+                        affiliates[i]['عدد التلاميذ']++;
+                        affiliates[i]['الأرباح'] += AFFILIATE_BONUS;
+                        affiliates[i]['تلاميذ مؤكدين'] = (affiliates[i]['تلاميذ مؤكدين'] || 0) + 1;
+                        reg['أرباح المروج'] = AFFILIATE_BONUS;
+                        registrations[index] = reg;
+                        localStorage.setItem('registrations', JSON.stringify(registrations));
+                        localStorage.setItem('affiliates', JSON.stringify(affiliates));
+                        break;
+                    }
+                }
+            }
+            localStorage.setItem('registrations', JSON.stringify(registrations));
+            updateStats();
+            renderStudentsTable();
+            showToast('✅ تم تأكيد دفع التلميذ! رصيده: 1000 دج' + (reg['مروج'] ? ' | أرباح المروج: 500 دج' : ''), false);
+        }
+        function deleteStudent(index) {
+            if (!confirm('هل أنت متأكد من حذف هذا التلميذ؟')) return;
+            registrations.splice(index, 1);
+            localStorage.setItem('registrations', JSON.stringify(registrations));
+            updateStats();
+            renderStudentsTable();
+            showToast('تم حذف التلميذ', false);
+        }
+        function downloadExcel() {
+            if (registrations.length === 0) { showToast('لا توجد بيانات!', true); return; }
+            createExcelFile(); showToast('تم تحميل الملف!', false);
+        }
+        function saveSettings() {
+            var newUser = document.getElementById('newUsername').value.trim();
+            var currentPass = document.getElementById('currentPassword').value;
+            var newPass = document.getElementById('newPassword').value;
+            var confirmPass = document.getElementById('confirmPassword').value;
+            if (currentPass !== TEACHER_PASS) { showToast('كلمة المرور غير صحيحة!', true); return; }
+            if (newPass && newPass !== confirmPass) { showToast('كلمة المرور غير متطابقة!', true); return; }
+            if (newUser) TEACHER_USER = newUser;
+            if (newPass) TEACHER_PASS = newPass;
+            localStorage.setItem('teacherCredentials', JSON.stringify({ username: TEACHER_USER, password: TEACHER_PASS }));
+            document.getElementById('newUsername').value = '';
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+            showToast('تم حفظ الإعدادات!', false);
+        }
+
+        // School dropdown
+        document.getElementById('school').addEventListener('change', function() {
+            var otherField = document.getElementById('otherSchoolField');
+            var otherInput = document.getElementById('otherSchoolName');
+            if (this.value === 'أخرى') { otherField.classList.add('show'); otherInput.setAttribute('required', 'required'); }
+            else { otherField.classList.remove('show'); otherInput.removeAttribute('required'); otherInput.value = ''; }
+        });
+
+        function showToast(message, isError) {
+            var toast = document.getElementById('toast');
+            var toastIcon = document.getElementById('toastIcon');
+            var toastMessage = document.getElementById('toastMessage');
+            toastMessage.textContent = message;
+            toastIcon.textContent = isError ? '❌' : '✅';
+            if (isError) toast.classList.add('error'); else toast.classList.remove('error');
+            toast.classList.add('show');
+            setTimeout(function() { toast.classList.remove('show'); }, 3500);
+        }
+
+        function generateStudentId() {
+            studentCounter++;
+            localStorage.setItem('studentCounter', studentCounter.toString());
+            var year = new Date().getFullYear().toString().slice(-2);
+            var padded = studentCounter.toString().padStart(6, '0');
+            var random = Math.floor(1000 + Math.random() * 9000);
+            return year + padded + random;
+        }
+        function generateCouponCode(studentId) {
+            var prefix = 'BRH';
+            var suffix = studentId.slice(-4);
+            return prefix + suffix + Math.floor(10 + Math.random() * 90);
+        }
+        function validateCoupon(couponCode) {
+            couponCode = couponCode.toUpperCase().trim();
+            if (!couponCode) return null;
+            for (var i = 0; i < affiliates.length; i++) { if (affiliates[i]['رمز الكوبون'] === couponCode) { return { type: 'affiliate', index: i }; } }
+            return null;
+        }
+        function isAlreadyRegistered(phone) {
+            var cleanPhone = phone.replace(/\s/g, '');
+            for (var i = 0; i < registrations.length; i++) { var regPhone = (registrations[i]['رقم هاتف التلميذ'] || '').replace(/\s/g, ''); if (regPhone === cleanPhone) return true; }
+            return false;
+        }
+        function generateBarcode(studentId, couponCode) {
+            currentStudentId = studentId;
+            currentCouponCode = couponCode || generateCouponCode(studentId);
+            var preview = document.getElementById('barcodePreview');
+            var display = document.getElementById('studentIdDisplay');
+            var formatted = studentId.replace(/(\d{4})(?!$)/g, '$1 ');
+            display.textContent = formatted;
+            preview.classList.add('show');
+            var couponSection = document.getElementById('couponSection');
+            var couponDisplay = document.getElementById('couponCodeDisplay');
+            couponSection.classList.add('show');
+            couponDisplay.textContent = currentCouponCode;
+            if (typeof JsBarcode === 'undefined') { throw new Error('تحقق من اتصال الإنترنت'); }
+            JsBarcode("#barcodeSvg", studentId, { format: "CODE128", width: 2, height: 60, displayValue: true, fontSize: 14, font: "monospace" });
+        }
+        function printBarcode() {
+            var svg = document.getElementById('barcodeSvg');
+            var printWindow = window.open('', '_blank');
+            var name = document.getElementById('fullName').value || 'التلميذ';
+            var idFormatted = currentStudentId.replace(/(\d{4})(?!$)/g, '$1 ');
+            printWindow.document.write('<html dir="rtl"><head><title>طباعة الباركود</title><style>body{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;margin:0;font-family:Tajawal,sans-serif;}.card{border:3px solid #e94560;border-radius:20px;padding:40px;text-align:center;background:#f8f9fa; max-width:350px;}h2{color:#1a1a2e;margin-bottom:10px;}.id{color:#e94560;font-weight:900;font-size:1.5rem;font-family:monospace;letter-spacing:2px;margin:15px 0;}svg{max-width:100%;}</style></head><body><div class="card"><h2>🎓 بطاقة التسجيل</h2><div style="color:#555;font-size:1rem;margin-bottom:10px;">' + name + '</div><div class="id">' + idFormatted + '</div>' + svg.outerHTML + '<div style="margin-top:20px;color:#999;font-size:0.9rem;">مركز براح للتعليم</div></div><script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script></body></html>');
+            printWindow.document.close();
+        }
+        function downloadBarcodeImage() {
+            var svg = document.getElementById('barcodeSvg');
+            var svgData = new XMLSerializer().serializeToString(svg);
+            var canvas = document.createElement('canvas');
+            var ctx = canvas.getContext('2d');
+            var img = new Image();
+            img.onload = function() {
+                canvas.width = img.width + 40;
+                canvas.height = img.height + 100;
+                ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.strokeStyle = '#e94560'; ctx.lineWidth = 3; ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+                ctx.fillStyle = '#1a1a2e'; ctx.font = 'bold 20px Tajawal, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('🎓 بطاقة التسجيل', canvas.width / 2, 40);
+                ctx.fillStyle = '#e94560'; ctx.font = 'bold 18px monospace';
+                ctx.fillText(currentStudentId.replace(/(\d{4})(?!$)/g, '$1 '), canvas.width / 2, 65);
+                ctx.drawImage(img, 20, 80);
+                var link = document.createElement('a');
+                link.download = 'باركود_' + currentStudentId + '.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('تم تحميل الصورة!', false);
+            };
+            img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+        }
+
+        // Form Submit
+        document.getElementById('registrationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var btn = document.getElementById('submitBtn');
+            btn.classList.add('loading');
+            try {
+                var fullName = document.getElementById('fullName').value.trim();
+                var studentPhone = document.getElementById('studentPhone').value.trim();
+                var school = document.getElementById('school').value;
+                var schoolName = school;
+                if (school === 'أخرى') schoolName = document.getElementById('otherSchoolName').value;
+                if (isAlreadyRegistered(studentPhone)) { showToast('هذا التلميذ مسجل مسبقاً!', true); btn.classList.remove('loading'); return; }
+                var couponInput = document.getElementById('couponCode').value.trim().toUpperCase();
+                var couponResult = validateCoupon(couponInput);
+                var hasAffiliateCoupon = false;
+                if (couponInput && !couponResult) { showToast('رمز الكوبون غير صحيح!', true); }
+                else if (couponResult && couponResult.type === 'affiliate') { hasAffiliateCoupon = true; showToast('🎯 تم التعرف على المروج! (500 دج عند التأكيد)', false, true); }
+                var studentId = generateStudentId();
+                var couponCode = generateCouponCode(studentId);
+                var avgEl = document.querySelector('input[name="average"]:checked');
+                var srcEl = document.querySelector('input[name="source"]:checked');
+                var data = {
+                    'رقم التسجيل': studentId, 'الإسم الكامل': fullName, 'تاريخ الميلاد': document.getElementById('birthDate').value,
+                    'مكان الميلاد': document.getElementById('birthPlace').value.trim(), 'رقم هاتف التلميذ': studentPhone,
+                    'بلدية الإقامة': document.getElementById('municipality').value.trim(), 'المستوى الدراسي': document.getElementById('gradeLevel').value,
+                    'الثانوية': schoolName, 'المعدل': avgEl ? avgEl.value : '', 'اسم الولي': document.getElementById('guardianName').value.trim(),
+                    'رقم هاتف الولي': document.getElementById('guardianPhone').value.trim(), 'كيف سمع بنا': srcEl ? srcEl.value : '',
+                    'تاريخ التسجيل': new Date().toLocaleString('ar-DZ'), 'رمز الكوبون': couponCode,
+                    'الرصيد المتراكم': 0, 'مروج': couponInput || '', 'مؤكد': false, 'أرباح المروج': 0
+                };
+                if (!data['المعدل']) { showToast('يرجى اختيار المعدل', true); btn.classList.remove('loading'); return; }
+                if (!data['كيف سمع بنا']) { showToast('يرجى اختيار كيف سمعت بنا', true); btn.classList.remove('loading'); return; }
+                registrations.push(data);
+                localStorage.setItem('registrations', JSON.stringify(registrations));
+                var barcodeOk = true;
+                try { generateBarcode(studentId, couponCode); } catch (barcodeErr) { barcodeOk = false; }
+                setTimeout(function() {
+                    btn.classList.remove('loading');
+                    var msg = 'تم التسجيل بنجاح! رقمك: ' + studentId.replace(/(\d{4})(?!$)/g, '$1 ');
+                    if (hasAffiliateCoupon) msg += '\n⏳ بانتظار تأكيد الأستاذ لدفعك';
+                    showToast(msg, !barcodeOk);
+                    document.getElementById('barcodeActions').style.display = 'flex';
+                }, 1000);
+            } catch (err) { console.error('خطأ:', err); btn.classList.remove('loading'); showToast('حدث خطأ: ' + err.message, true); }
+        });
+
+        function createExcelFile() {
+            var ws_data = [Object.keys(registrations[0])];
+            registrations.forEach(function(reg) { ws_data.push(Object.values(reg)); });
+            var ws = XLSX.utils.aoa_to_sheet(ws_data);
+            var wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "التسجيلات");
+            var date = new Date().toISOString().split('T')[0];
+            XLSX.writeFile(wb, 'التسجيلات_' + date + '.xlsx');
+        }
+
+        // Close overlays on escape
+        document.addEventListener('keydown', function(e) { if (e.key === 'Escape') { closeLogin(); closeStudentLogin(); closeAffiliateLogin(); closeAffiliateReg(); closeAffiliateOptions(); } });
+        document.getElementById('loginOverlay').addEventListener('click', function(e) { if (e.target === this) closeLogin(); });
+        document.getElementById('studentLoginOverlay').addEventListener('click', function(e) { if (e.target === this) closeStudentLogin(); });
+        document.getElementById('affiliateLoginOverlay').addEventListener('click', function(e) { if (e.target === this) closeAffiliateLogin(); });
+        document.getElementById('affiliateRegOverlay').addEventListener('click', function(e) { if (e.target === this) closeAffiliateReg(); });
+        document.getElementById('affiliateOptionsOverlay').addEventListener('click', function(e) { if (e.target === this) closeAffiliateOptions(); });
+    </script>
+</body>
+</html>
